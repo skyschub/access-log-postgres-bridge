@@ -3,7 +3,7 @@ use clap::Parser;
 use sqlx::postgres::PgPoolOptions;
 use std::path::Path;
 
-use nginx_syslog_postgres_bridge::{Bridge, settings::LogFormat, settings::Settings};
+use access_log_postgres_bridge::{Bridge, settings::LogFormat, settings::Settings};
 
 fn main() -> Result<()> {
     let settings = Settings::parse();

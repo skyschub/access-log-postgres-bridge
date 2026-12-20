@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs: build
     env:
-      DATABASE_URL: postgres://postgres@localhost:5432/nginx_logs
+      DATABASE_URL: postgres://postgres@localhost:5432/web_access_logs
     services:
       postgres:
         image: timescale/timescaledb-ha:pg16

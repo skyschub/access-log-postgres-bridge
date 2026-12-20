@@ -36,7 +36,7 @@ impl LogLevel {
 #[clap(about, version, propagate_version = true)]
 pub struct Settings {
     /// The database URL to connect to. Needs to be a valid libpq
-    /// connection URL, like `postgres://postgres@127.0.0.1/nginx_logs`
+    /// connection URL, like `postgres://postgres@127.0.0.1/web_access_logs`
     #[clap(long, env = "DATABASE_URL")]
     pub database_url: PgConnectOptions,
 
@@ -54,7 +54,7 @@ pub struct Settings {
 
     /// Where the server should listen on. This can be either a UDP socket
     /// address (`127.0.0.1:8514`), or a unix domain socket path prefixed with
-    /// `unix:` (`unix:/var/run/ngxslpg.sock`).
+    /// `unix:` (`unix:/var/run/wsalpg.sock`).
     #[clap(long, env = "LISTEN_ADDR", default_value = "[::1]:8514")]
     pub listen_addr: String,
 

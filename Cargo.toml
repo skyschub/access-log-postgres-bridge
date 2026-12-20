@@ -1,10 +1,10 @@
 [package]
-name = "nginx-syslog-postgres-bridge"
-description = "Receives syslog messages from nginx and stores them in a PostgreSQL database"
+name = "access-log-postgres-bridge"
+description = "Receives webserver access logs (from nginx or Caddy) and stores them in a PostgreSQL database"
 authors = ["Sky Schubert <sky@overengineer.dev>"]
 repository = "https://github.com/skyschub/nginx-syslog-postgresql-bridge"
 license = "MIT"
-version = "3.1.1"
+version = "4.0.0"
 edition = "2024"
 
 [profile.release]

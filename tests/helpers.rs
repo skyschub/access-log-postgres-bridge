@@ -2,7 +2,7 @@ use sqlx::{PgPool, postgres::PgConnectOptions};
 use std::time::Duration;
 use tokio::time::sleep;
 
-use nginx_syslog_postgres_bridge::{
+use access_log_postgres_bridge::{
     Bridge,
     settings::{LogFormat, LogLevel, Settings},
 };

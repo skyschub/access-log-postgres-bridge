@@ -1,8 +1,14 @@
-# unreleased
+# 4.0.0
+
+## Important: Project name change
+
+Since I added support for Caddy, this project is now named `access-log-postgres-bridge`. The container images and binary downloads have been renamed as well, so please update your deployments!
+
+## Added Caddy support
 
 The bridge can now store access logs sent by Caddy, in addition to the ones sent by nginx. Caddy needs to be configured to send its JSON access logs to the bridge's `LISTEN_ADDR`, see [the Caddy configuration documentation](./docs/caddy_config.md) for details. Some columns, like `server_name`, will be empty as Caddy does not provide this data.
 
-This is not a breaking change: there are no new settings, and nginx and Caddy can send to the same bridge at the same time.
+This is not a breaking change: there are no new settings, and nginx and Caddy can send to the same bridge at the same time. However, given the container and binary changed names, I released this as a new major versoin.
 
 # 3.1.1
 
@@ -16,7 +22,7 @@ Please adjust your image names and download URLs accordingly!
 
 # 3.1.0
 
-If your webserver and this bridge are running on the same host, you can now set the `LISTEN_ADDR` to a unix socket path (like `unix:/var/run/ngxslpg.sock`) as an alternative to the UDP socket. This cuts some network overhead if needed.
+If your webserver and this bridge are running on the same host, you can now set the `LISTEN_ADDR` to a unix socket path (like `unix:/var/run/wsalpg.sock`) as an alternative to the UDP socket. This cuts some network overhead if needed.
 
 This is not a breaking change: the default behavior remains unchanged and previously working values continue to work.
 

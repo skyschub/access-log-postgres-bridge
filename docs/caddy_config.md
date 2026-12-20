@@ -29,7 +29,7 @@ example.com {
 }
 ```
 
-If Caddy and the bridge run on the same host and the bridge listens on a unix socket, use `output net unixgram//var/run/ngxslpg.sock` instead.
+If Caddy and the bridge run on the same host and the bridge listens on a unix socket, use `output net unixgram//var/run/wsalpg.sock` instead.
 
 Some rules for this to work:
 

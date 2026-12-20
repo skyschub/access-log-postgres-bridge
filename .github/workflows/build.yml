@@ -35,10 +35,10 @@ jobs:
         run: |
           mkdir out/ && cd out/
           container=$(docker create ${{ steps.docker_build.outputs.imageid }})
-          docker cp $container:/app/nginx-syslog-postgres-bridge .
-          echo "version=$(./nginx-syslog-postgres-bridge --version | awk -F ' ' '{print $2}')" >> $GITHUB_OUTPUT
-          tar -cvf nginx-syslog-postgres-bridge.tar nginx-syslog-postgres-bridge
+          docker cp $container:/app/access-log-postgres-bridge .
+          echo "version=$(./access-log-postgres-bridge --version | awk -F ' ' '{print $2}')" >> $GITHUB_OUTPUT
+          tar -cvf access-log-postgres-bridge.tar access-log-postgres-bridge
       - uses: actions/upload-artifact@v7
         with:
-          name: nginx-syslog-postgres-bridge-${{ steps.artifact_packaging.outputs.version }}-linux-amd64.tar
-          path: ./out/nginx-syslog-postgres-bridge.tar
+          name: access-log-postgres-bridge-${{ steps.artifact_packaging.outputs.version }}-linux-amd64.tar
+          path: ./out/access-log-postgres-bridge.tar

@@ -12,8 +12,8 @@ RUN apk upgrade --no-cache && \
     addgroup -g 10001 app && adduser -u 10001 -G app -h /app -D app
 
 USER app:app
-COPY --from=builder /app/out/bin/nginx-syslog-postgres-bridge /app
+COPY --from=builder /app/out/bin/access-log-postgres-bridge /app
 
 ENV LISTEN_ADDR [::]:8514
 EXPOSE 8514/udp
-CMD ["/app/nginx-syslog-postgres-bridge"]
+CMD ["/app/access-log-postgres-bridge"]
