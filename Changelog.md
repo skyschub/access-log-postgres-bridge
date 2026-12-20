@@ -1,3 +1,9 @@
+# unreleased
+
+The bridge can now store access logs sent by Caddy, in addition to the ones sent by nginx. Caddy needs to be configured to send its JSON access logs to the bridge's `LISTEN_ADDR`, see [the Caddy configuration documentation](./docs/caddy_config.md) for details. Some columns, like `server_name`, will be empty as Caddy does not provide this data.
+
+This is not a breaking change: there are no new settings, and nginx and Caddy can send to the same bridge at the same time.
+
 # 3.1.1
 
 This version does not contain any functional changes. It only updates third-party dependencies.

@@ -7,7 +7,11 @@ use tokio::{
 };
 use tracing::{debug, error, info, trace, warn};
 
-use crate::{AccessLogColumnVecs, parsers::AccessLogEntry, settings::Settings};
+use crate::{
+    AccessLogColumnVecs,
+    parsers::{AccessLogEntry, CaddyAccessLogEntry},
+    settings::Settings,
+};
 
 pub enum SyslogSocket {
     Udp(UdpSocket),
@@ -201,6 +205,14 @@ impl QueueItemStorer {
     }
 
     fn parse_datagram(datagram: &str) -> Result<AccessLogEntry> {
+        // Caddy sends its JSON log entries as they are, while everything
+        // coming from nginx starts with a syslog header.
+        if datagram.starts_with('{') {
+            return serde_json::from_str::<CaddyAccessLogEntry>(datagram)
+                .map(AccessLogEntry::from)
+                .map_err(Error::msg);
+        }
+
         // at the moment, I'm completely ignoring everything provided by syslog
         // except the message. I could skip the syslog parsing, and just look for
         // the opening {, then read from there.
