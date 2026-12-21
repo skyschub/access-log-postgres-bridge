@@ -72,13 +72,24 @@ impl From<CaddyAccessLogEntry> for AccessLogEntry {
         } else {
             "http"
         };
+        let (host, port) = match request.host.map(split_host) {
+            Some((host, port)) => (Some(host), port),
+            None => (None, None),
+        };
+        let port = port.or(match host {
+            Some(_) if request.tls.is_some() => Some(443),
+            Some(_) => Some(80),
+            None => None,
+        });
 
         Self {
             hostname: entry.hostname,
             ts: entry.ts,
+            // Caddy has no equivalent of nginx' `$server_name`, so for
+            // compatibility, this uses the `Host` header the client sent...
             server: Server {
-                name: None,
-                port: None,
+                name: host.clone(),
+                port,
             },
             client: Client {
                 addr: request.client_ip,
@@ -87,7 +98,7 @@ impl From<CaddyAccessLogEntry> for AccessLogEntry {
                 ua: join_header_values(request.headers.user_agent),
             },
             req: Req {
-                host: request.host.map(normalize_host),
+                host,
                 length: Some(entry.bytes_read),
                 method: request.method,
                 proto: request.proto,
@@ -129,9 +140,10 @@ fn join_header_values(values: Option<Vec<String>>) -> Option<String> {
 }
 
 /// Caddy logs the `Host` header as the client sent it. nginx' `$host` is
-/// lowercased and never has a port, so this makes Caddy's hosts look the same.
-fn normalize_host(host: String) -> String {
-    let without_port = match host.rsplit_once(':') {
+/// lowercased and never has a port, so this makes Caddy's hosts look the same,
+/// and returns the port separately, if the header had a valid one.
+fn split_host(host: String) -> (String, Option<i32>) {
+    let (name, port) = match host.rsplit_once(':') {
         Some((name, port))
             if !port.is_empty()
                 && port.bytes().all(|b| b.is_ascii_digit())
@@ -139,12 +151,12 @@ fn normalize_host(host: String) -> String {
                 // and those only have a port if they're wrapped in brackets.
                 && (!name.contains(':') || name.ends_with(']')) =>
         {
-            name
+            (name, port.parse().ok().filter(|p| (1..=65535).contains(p)))
         }
-        _ => &host,
+        _ => (host.as_str(), None),
     };
 
-    without_port.to_ascii_lowercase()
+    (name.to_ascii_lowercase(), port)
 }
 
 #[cfg(test)]
@@ -170,6 +182,8 @@ mod test {
 
         assert_eq!("caddy-01", entry.hostname);
         assert_eq!(1797780706869158, entry.ts.timestamp_micros());
+        assert_eq!(Some("localhost"), entry.server.name.as_deref());
+        assert_eq!(Some(18080), entry.server.port);
         assert_eq!(Some("127.0.0.1"), entry.client.addr.as_deref());
         assert_eq!(
             Some("203.0.113.9, 198.51.100.7"),
@@ -198,6 +212,8 @@ mod test {
     fn converts_proxied_tls_request() {
         let entry = parse(UPSTREAM_TLS);
 
+        assert_eq!(Some("localhost"), entry.server.name.as_deref());
+        assert_eq!(Some(18443), entry.server.port);
         assert_eq!(Some("::1"), entry.client.addr.as_deref());
         assert_eq!(None, entry.client.forwarded_for);
         assert_eq!(None, entry.client.referer);
@@ -208,6 +224,15 @@ mod test {
         assert_eq!(Some("127.0.0.1:18081"), entry.upstream.addr.as_deref());
         assert_eq!(Some(0.000544209), entry.upstream.response_time);
         assert_eq!(Some(200), entry.upstream.status);
+    }
+
+    #[test]
+    fn uses_default_port_for_scheme_without_port_in_host() {
+        let entry = parse(&STATIC.replace("LocalHost:18080", "localhost"));
+        assert_eq!(Some(80), entry.server.port);
+
+        let entry = parse(&UPSTREAM_TLS.replace("localhost:18443", "localhost"));
+        assert_eq!(Some(443), entry.server.port);
     }
 
     #[test]
@@ -240,15 +265,19 @@ mod test {
     }
 
     #[test]
-    fn normalizes_hosts() {
-        for (host, expected) in [
-            ("example.com", "example.com"),
-            ("Example.COM:8443", "example.com"),
-            ("[2001:db8::1]:8443", "[2001:db8::1]"),
-            ("[2001:db8::1]", "[2001:db8::1]"),
-            ("2001:db8::1", "2001:db8::1"),
+    fn splits_hosts() {
+        for (host, expected_name, expected_port) in [
+            ("example.com", "example.com", None),
+            ("Example.COM:8443", "example.com", Some(8443)),
+            ("[2001:db8::1]:8443", "[2001:db8::1]", Some(8443)),
+            ("[2001:db8::1]", "[2001:db8::1]", None),
+            ("2001:db8::1", "2001:db8::1", None),
+            ("example.com:99999", "example.com", None),
         ] {
-            assert_eq!(expected, normalize_host(host.to_owned()));
+            assert_eq!(
+                (expected_name.to_owned(), expected_port),
+                split_host(host.to_owned())
+            );
         }
     }
 }

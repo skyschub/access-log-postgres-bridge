@@ -37,8 +37,9 @@ Some rules for this to work:
 - The `hostname` field is required, as Caddy does not log the name of the machine it's running on by itself. Log entries without it will be dropped.
 - The three `log_append` lines are optional. Without them, all upstream columns will be empty.
 
-Caddy doesn't provide anything for `server_name`, `server_port`, `res_length`, `upstream_bytes_received`, `upstream_bytes_sent`, `upstream_cache_status`, `upstream_connect_time`, `upstream_host`, and `upstream_response_length`. These columns are always empty for requests logged by Caddy. Additionaly, there are two differences to rows logged by nginx:
+Caddy doesn't provide anything for `res_length`, `upstream_bytes_received`, `upstream_bytes_sent`, `upstream_cache_status`, `upstream_connect_time`, `upstream_host`, and `upstream_response_length`. These columns are always empty for requests logged by Caddy. Additionaly, there are three differences to rows logged by nginx:
 
+- `server_name` and `server_port` are taken from the `Host` header the client sent, as Caddy has no equivalent of nginx' `server_name`. If the header has no port, `server_port` is the default port of the scheme (80 or 443).
 - `req_length` only counts the bytes of the request body. For nginx, it also includes the request line and the headers.
 - `upstream_addr` is the upstream as Caddy dialed it, so it is a hostname instead of an IP address if the upstream is configured with one.
 

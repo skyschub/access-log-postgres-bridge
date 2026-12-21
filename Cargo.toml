@@ -4,7 +4,7 @@ description = "Receives webserver access logs (from nginx or Caddy) and stores t
 authors = ["Sky Schubert <sky@overengineer.dev>"]
 repository = "https://github.com/skyschub/nginx-syslog-postgresql-bridge"
 license = "MIT"
-version = "4.0.0"
+version = "4.1.0"
 edition = "2024"
 
 [profile.release]

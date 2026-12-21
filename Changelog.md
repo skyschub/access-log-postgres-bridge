@@ -1,3 +1,7 @@
+# 4.1.0
+
+Caddy input: For compatibility, I have decided to set the `server_name` and `server_port` to a value extracted from the Host header. This isn't a 1:1 equvalent to what nginx offers, but it should be an improvement over just having them be `NULL`.
+
 # 4.0.0
 
 ## Important: Project name change
